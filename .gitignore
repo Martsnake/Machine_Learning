@@ -1,13 +1,28 @@
+# Python environments
 .venv/
 venv/
-.tools/
+env/
+
+# Python caches and test output
 __pycache__/
 *.py[cod]
+.pytest_cache/
+
+# Jupyter
 .ipynb_checkpoints/
+
+# Model artifacts
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.h5
+*.onnx
+
+# Editor and OS files
+.vscode/
+.DS_Store
+
+# Local tools and secrets
+.tools/
 .env
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-
-

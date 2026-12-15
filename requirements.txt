@@ -1,9 +1,7 @@
+jupyterlab
 numpy
 pandas
-scipy
-scikit-learn
 matplotlib
 seaborn
-jupyterlab
-ipykernel
-joblib
+scikit-learn
+pytest

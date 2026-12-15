@@ -1,10 +1,30 @@
-# 90-Day Repeat Purchase Prediction
+# 90-Day Repeat Purchase Prediction (Group 44)
 
-Estrutura inicial para Machine Learning 2026/2027: prever `repeat_purchase_90d` por ocasião de compra. Os CSV ainda não foram fornecidos; esta estrutura não contém modelos treinados ou resultados experimentais.
+Machine Learning 2026/2027 project. For every purchase we predict `repeat_purchase_90d`, whether the customer buys again within 90 days, and turn the predictions into a contact plan.
 
-## Preparação
+## Results
 
-Requer Python 3.10 ou superior. Na raiz do repositório, em PowerShell:
+| | F1 (class 1) | Always predicting 1 |
+|---|---|---|
+| 12 temporal validation blocks | 0.748 | 0.706 |
+| Holdout (2024 to February 2025) | 0.792 | 0.754 |
+| Kaggle public leaderboard | 0.807 | – |
+
+Final model: the average of a logistic regression (C = 0.1, 12 selected variables) and a gradient boosting (`HistGradientBoostingClassifier`, 48 variables), with a decision threshold of 0.37.
+
+## Repository
+
+```text
+data/raw/                              train.csv, test.csv, clientes.csv, sample_submission.csv (not in Git)
+data/processed/                        submission_group44.csv, written by the notebook
+notebooks/Group44_2026-12-14.ipynb     Final project notebook
+notebooks/Group44_form_tests.ipynb     Tests that are not in the notebook (separate form)
+requirements.txt                       Python packages
+```
+
+## How to run
+
+Python 3.12. From the root of the repository, in PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -12,43 +32,21 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m jupyter lab
 ```
 
-Colocar `train.csv`, `test.csv`, `sample_submission.csv` e, opcionalmente, `clientes.csv` em `data/raw/`. Não alterar os originais. Confirmar as condições de partilha dos dados antes de os publicar.
+Put the four CSV files in `data/raw/` and run the notebook from start to finish from the `notebooks/` folder. A full run takes about 30 minutes and writes the Kaggle submission to `data/processed/submission_group44.csv`.
 
-## Organização
+## Notebook outline
 
-```text
-data/raw/                         CSV originais
-data/processed/                   Dados derivados
-notebooks/01_homework.ipynb        Trabalho compacto
-notebooks/02_final_project.ipynb   Projeto completo
-src/repeat_purchase/              Funções reutilizáveis de leitura e validação
-models/                           Pipelines serializados
-results/                          Métricas e comparações
-submissions/                      CSV para Kaggle
-reports/figures/                  Gráficos exportados
-reports/homework_report_outline.md Guião do PDF de 2 páginas
-docs/project_plan.md              Plano e checklist
-```
+- **Group Member Contribution** and **Abstract**
+- **I. Identifying Business Needs:** goal, metric (F1 of class 1, with the average precision as support) and validation design
+- **II. Data Exploration and Preprocessing:** exploration, data quality, preprocessing choices and new features
+- **III. Binary Classification & Optimization:** feature selection, six algorithms, tuning, model averaging, threshold and holdout check
+- **IV. Open-Ended Section:** a contact plan (H1 to H5: value of the model, who to contact, when to contact, first purchases and discounts)
+- **V. Deployment:** the final pipeline fitted on all of train.csv and the predictions for test.csv
 
-Abrir primeiro o notebook do homework e desenvolver depois o projeto final. Os notebooks localizam a raiz quando executados da raiz ou de `notebooks/`. Acrescentar módulos de features, preprocessing, avaliação e treino em `src/repeat_purchase/` quando existir lógica reutilizável. As decisões, os resultados e a discussão devem constar nos notebooks entregues. Incluir os módulos importados no ZIP e verificar a execução num ambiente limpo.
+## Notes
 
-## Entregas dos enunciados
-
-| Entrega | Conteúdo | Prazo indicado |
-| --- | --- | --- |
-| Homework | Notebook(s), previsões e PDF de 2 páginas sobre estrutura e fundamentação | 26/10/2026, 17:59 |
-| Projeto final | Notebook(s), pelo menos 5 algoritmos abordados nas aulas, otimização, secção adicional e geração da solução selecionada para Kaggle | 22/12/2026, 17:59 |
-
-Usar `Homework_GroupXX` nos ficheiros do homework, substituindo `XX` pelo número real do grupo.
-
-## Regras de trabalho
-
-- Ajustar imputação, encoding, scaling e seleção apenas nos dados de treino de cada split; usar pipelines.
-- Justificar a avaliação considerando que test contém compras posteriores e que o target depende dos 90 dias seguintes.
-- Preservar `ID` na submissão; avaliar criticamente `customer_id`, `random_noise` e outros identificadores como preditores.
-- Validar unicidade, cobertura e disponibilidade temporal dos atributos antes de integrar clientes.
-- Confirmar no Kaggle a métrica oficial e se a submissão exige classes ou probabilidades: os PDFs não especificam estes detalhes.
-- Não usar Lazy Predict ou AutoML equivalente, conforme o enunciado.
-- Não preencher conclusões ou métricas antes de as obter com os dados reais.
-
-Dados e artefactos gerados ficam excluídos do Git por defeito. Consultar `docs/project_plan.md` para o plano e a verificação final.
+- Every preprocessing and modelling decision is made on 12 expanding temporal splits with a 90-day gap; the 2024–2025 purchases are kept apart as a final holdout.
+- All the steps that learn from the data (imputation, encoding, scaling, selection) are fitted only on the train rows of each split, inside pipelines.
+- test.csv is only used to produce the final predictions; nothing is learned or chosen on it.
+- Tests that did not change a decision are kept commented in the notebook, with their result.
+- The data files are not in the repository.
